@@ -40,7 +40,7 @@ animation: pulse-border 1.5s infinite;
 <div class="bg-white p-7 rounded-3xl shadow-2xl w-full max-w-sm text-center">
 <img src="https://ibb.co.com/YFdDtyBT" onerror="this.src='https://i.ibb.co/JRrxsJps/image.png'" alt="Profile" class="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-[#1abc9c] shadow-sm">
 <h2 class="text-2xl font-extrabold text-[#1abc9c] mb-1">RONOCK CHERAGEE</h2>
-<p class="text-xs text-slate-400 mb-6 font-semibold uppercase tracking-wider">SCHOOL MEMORIES </p>
+<p class="text-xs text-slate-400 mb-6 font-semibold uppercase tracking-wider">SCHOOL MEMORIES</p>
 <div id="login-error" class="hidden bg-rose-50 text-rose-600 text-xs font-bold p-2.5 rounded-xl mb-4">Incorrect Username or Password!</div>
 <input type="text" id="username-input" placeholder="Username" autocomplete="off" autocapitalize="off" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-semibold mb-3 focus:outline-none focus:ring-2 focus:ring-[#1abc9c]" />
 <input type="password" id="password-input" placeholder="Password" autocomplete="off" class="w-full bg-slate-100 rounded-2xl px-4 py-3 text-sm font-semibold mb-5 focus:outline-none focus:ring-2 focus:ring-[#1abc9c]" />
@@ -85,9 +85,6 @@ animation: pulse-border 1.5s infinite;
 <button onclick="downloadSelected()" class="bg-sky-500 hover:bg-sky-600 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 whitespace-nowrap">
 <i class="fa-solid fa-download"></i> Download
 </button>
-<button id="moveSecretBtn" onclick="moveSelectedToSecret()" class="bg-amber-500 hover:bg-amber-600 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 whitespace-nowrap">
-<i class="fa-solid fa-key"></i> Move to Secret
-</button>
 <button onclick="deleteSelected()" class="bg-rose-500 hover:bg-rose-600 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 whitespace-nowrap">
 <i class="fa-solid fa-trash"></i> Remove
 </button>
@@ -100,7 +97,6 @@ animation: pulse-border 1.5s infinite;
 <button onclick="switchTab('video')" data-tab="video" class="tab-btn text-emerald-50 hover:bg-emerald-600/50 font-semibold text-sm px-4 py-2 rounded-2xl transition whitespace-nowrap">Video</button>
 <button onclick="switchTab('audio')" data-tab="audio" class="tab-btn text-emerald-50 hover:bg-emerald-600/50 font-semibold text-sm px-4 py-2 rounded-2xl transition whitespace-nowrap">Voice</button>
 <button onclick="switchTab('text')" data-tab="text" class="tab-btn text-emerald-50 hover:bg-emerald-600/50 font-semibold text-sm px-4 py-2 rounded-2xl transition whitespace-nowrap">Text</button>
-<button onclick="switchTab('secret')" data-tab="secret" class="tab-btn text-emerald-50 hover:bg-emerald-600/50 font-semibold text-sm px-4 py-2 rounded-2xl transition whitespace-nowrap">🔑 Secret</button>
 </nav>
 </div>
 </header>
@@ -156,19 +152,6 @@ animation: pulse-border 1.5s infinite;
 <div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
 <div id="scrollSentinel" class="h-10 w-full"></div>
 </main>
-</div>
-
-<!-- Secret PIN Modal -->
-<div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-<div class="bg-white p-6 rounded-3xl w-full max-w-sm text-center shadow-2xl">
-<h3 class="text-lg font-extrabold text-slate-800 mb-1">Enter Secret PIN 🔑</h3>
-<p class="text-xs text-slate-400 mb-4">Enter 4-digit PIN to access protected files</p>
-<input type="password" id="secretPinInput" maxlength="4" placeholder="••••" class="w-full bg-slate-100 text-center tracking-[1em] text-xl font-bold rounded-2xl py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-[#10b981]" />
-<div class="flex gap-2">
-<button onclick="closePinModal()" class="flex-1 bg-slate-100 text-slate-600 py-3 rounded-2xl text-sm font-bold">Cancel</button>
-<button onclick="verifyPin()" class="flex-1 bg-[#10b981] text-white py-3 rounded-2xl text-sm font-bold">Unlock</button>
-</div>
-</div>
 </div>
 
 <!-- Add Text Note Modal -->
@@ -232,7 +215,6 @@ animation: pulse-border 1.5s infinite;
 <script>
 const DEFAULT_USERNAME = "RONOCK";
 const DEFAULT_PASSWORD = "@Ronock.268841";
-const DEFAULT_SECRET_PIN = "2688";
 
 const CLOUDINARY_CLOUD_NAME = "dwgri2ra2";
 const CLOUDINARY_UPLOAD_PRESET = "RONOCK";
@@ -240,12 +222,10 @@ const VAULT_TAG = "ronock_vault";
 
 let allItems = [];
 let hiddenIds = new Set(JSON.parse(localStorage.getItem("ronock_hidden_ids") || "[]"));
-let secretIds = new Set(JSON.parse(localStorage.getItem("ronock_secret_ids") || "[]"));
 let currentTab = 'all';
 let isSelectMode = false;
 let selectedIds = new Set();
 let isUploading = false;
-let pendingTab = null;
 
 // Smooth progressive batching
 const BATCH_SIZE = 20;
@@ -298,7 +278,6 @@ document.getElementById('login-error').classList.remove('hidden');
 
 window.handleLogout = function() {
 sessionStorage.removeItem('ronock_active_session');
-sessionStorage.removeItem('secret_unlocked');
 location.reload();
 };
 
@@ -391,7 +370,7 @@ return 'video';
 return 'text';
 }
 
-// Upload Engine with Chunked Support for Large / 2-Min Videos & Smart Overwrite
+// Upload Engine with Chunked Support for Large Videos & Smart Overwrite
 window.handleFileSelect = async function(event) {
 const files = Array.from(event.target.files);
 if (!files.length) return;
@@ -444,11 +423,6 @@ bytes: cloudData.bytes || file.size,
 createdAt: Date.now(),
 dateStr: new Date().toLocaleString()
 };
-
-if (currentTab === 'secret') {
-secretIds.add(newItem.id);
-localStorage.setItem("ronock_secret_ids", JSON.stringify(Array.from(secretIds)));
-}
 
 if (isOverwriting) {
 allItems[existingIndex] = newItem;
@@ -617,11 +591,6 @@ createdAt: Date.now(),
 dateStr: new Date().toLocaleString()
 };
 
-if (currentTab === 'secret') {
-secretIds.add(newItem.id);
-localStorage.setItem("ronock_secret_ids", JSON.stringify(Array.from(secretIds)));
-}
-
 allItems.unshift(newItem);
 
 document.getElementById('noteTitle').value = "";
@@ -636,16 +605,8 @@ btn.textContent = "Save to Cloud";
 }
 };
 
-// Tabs & PIN Logic
+// Tabs Logic
 window.switchTab = function(tab) {
-if (tab === 'secret' && sessionStorage.getItem('secret_unlocked') !== 'true') {
-pendingTab = tab;
-document.getElementById('secretPinInput').value = '';
-document.getElementById('pinModal').classList.remove('hidden');
-document.getElementById('pinModal').classList.add('flex');
-return;
-}
-
 currentTab = tab;
 
 const addNoteBtn = document.getElementById('addNoteBtn');
@@ -655,15 +616,6 @@ addNoteBtn.classList.add('flex');
 } else {
 addNoteBtn.classList.add('hidden');
 addNoteBtn.classList.remove('flex');
-}
-
-const moveSecretBtn = document.getElementById('moveSecretBtn');
-if (moveSecretBtn) {
-if (tab === 'secret') {
-moveSecretBtn.innerHTML = `<i class="fa-solid fa-lock-open"></i> Remove Secret`;
-} else {
-moveSecretBtn.innerHTML = `<i class="fa-solid fa-key"></i> Move to Secret`;
-}
 }
 
 if (isSelectMode) {
@@ -682,32 +634,11 @@ btn.classList.add('text-emerald-50');
 renderItems(true);
 };
 
-window.closePinModal = function() {
-document.getElementById('pinModal').classList.add('hidden');
-document.getElementById('pinModal').classList.remove('flex');
-pendingTab = null;
-};
-
-window.verifyPin = function() {
-const val = document.getElementById('secretPinInput').value.trim();
-if (val === DEFAULT_SECRET_PIN) {
-sessionStorage.setItem('secret_unlocked', 'true');
-closePinModal();
-if (pendingTab) switchTab(pendingTab);
-} else {
-alert("Incorrect PIN!");
-document.getElementById('secretPinInput').value = '';
-}
-};
-
 function getFilteredItems() {
-if (currentTab === 'secret') {
-return allItems.filter(item => secretIds.has(item.id));
-} else if (currentTab === 'all') {
-return allItems.filter(item => !secretIds.has(item.id));
-} else {
-return allItems.filter(item => item.category === currentTab && !secretIds.has(item.id));
+if (currentTab === 'all') {
+return allItems;
 }
+return allItems.filter(item => item.category === currentTab);
 }
 
 function buildCardElement(item) {
@@ -860,27 +791,6 @@ await downloadItem(idsToDownload[i]);
 await new Promise(resolve => setTimeout(resolve, 400));
 }
 clearSelection();
-};
-
-window.moveSelectedToSecret = function() {
-if (selectedIds.size === 0) {
-alert("Please select at least one file.");
-return;
-}
-
-const count = selectedIds.size;
-if (currentTab === 'secret') {
-selectedIds.forEach(id => secretIds.delete(id));
-localStorage.setItem("ronock_secret_ids", JSON.stringify(Array.from(secretIds)));
-alert(`🔓 ${count} item(s) moved back to normal vault!`);
-} else {
-selectedIds.forEach(id => secretIds.add(id));
-localStorage.setItem("ronock_secret_ids", JSON.stringify(Array.from(secretIds)));
-alert(`🔑 ${count} item(s) moved to Secret Vault!`);
-}
-
-clearSelection();
-renderItems(true);
 };
 
 window.deleteSelected = function() {
