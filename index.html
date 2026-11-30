@@ -636,7 +636,7 @@ renderItems(true);
 
 function getFilteredItems() {
 if (currentTab === 'all') {
-return allItems;
+return allItems.filter(item => item.category !== 'audio');
 }
 return allItems.filter(item => item.category === currentTab);
 }
@@ -927,4 +927,4 @@ return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '
 }
 </script>
 </body>
-</html>
+  </html>
