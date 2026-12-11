@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>SSC 2K27 K.J.M- SCHOOL MEMORIES </title>
-<link rel="icon" type="image/png" href="https://i.ibb.co/JRrxsJps/image.png">
+<link rel="icon" type="image/png" href="https://ibb.co.com/k66LH7NP">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 <style>
@@ -38,7 +38,7 @@ animation: pulse-border 1.5s infinite;
 <!-- Strict Login Screen -->
 <div id="login-screen" class="fixed inset-0 z-50 bg-[#16a085] flex items-center justify-center p-4">
 <div class="bg-white p-7 rounded-3xl shadow-2xl w-full max-w-sm text-center">
-<img src="https://ibb.co.com/KjznYrQt" onerror="this.src='https://i.ibb.co/JRrxsJps/image.png'" alt="Profile" class="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-[#1abc9c] shadow-sm">
+<img src="https://ibb.co.com/k66LH7NP" onerror="this.src='https://ibb.co.com/k66LH7NP'" alt="Profile" class="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-[#1abc9c] shadow-sm">
 <h2 class="text-2xl font-extrabold text-[#1abc9c] mb-1">SSC 2K27 K.J.M</h2>
 <p class="text-xs text-slate-400 mb-6 font-semibold uppercase tracking-wider">SCHOOL MEMORIES</p>
 <div id="login-error" class="hidden bg-rose-50 text-rose-600 text-xs font-bold p-2.5 rounded-xl mb-4">Incorrect Username or Password!</div>
@@ -55,7 +55,7 @@ animation: pulse-border 1.5s infinite;
 <div class="flex items-center justify-between gap-2 mb-3">
 <div class="flex items-center gap-2 min-w-0">
 <div class="flex items-center gap-2 shrink-0">
-<img src="https://ibb.co.com/YFdDtyBT" onerror="this.src='https://i.ibb.co/JRrxsJps/image.png'" alt="Logo" class="w-9 h-9 rounded-full object-cover bg-white p-0.5 shadow-sm shrink-0">
+<img src="https://ibb.co.com/k66LH7NP" onerror="this.src='https://ibb.co.com/k66LH7NP'" alt="Logo" class="w-9 h-9 rounded-full object-cover bg-white p-0.5 shadow-sm shrink-0">
 <h1 class="text-lg sm:text-xl font-extrabold tracking-wide whitespace-nowrap">SSC 2K27 K.J.M</h1>
 </div>
 <span id="sync-status" class="bg-emerald-800/60 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap shrink-0 ml-1">Cloud Sync Active</span>
@@ -227,7 +227,6 @@ let isSelectMode = false;
 let selectedIds = new Set();
 let isUploading = false;
 
-// Smooth progressive batching
 const BATCH_SIZE = 20;
 let renderedCount = 0;
 
@@ -290,7 +289,7 @@ window.addEventListener('DOMContentLoaded', () => syncFromCloud());
 // Cloud Sync Engine
 window.syncFromCloud = async function() {
 const loadingEl = document.getElementById('loadingState');
-if(loadingEl) loadingEl.classList.remove('hidden');
+if (loadingEl) loadingEl.classList.remove('hidden');
 
 const types = ['image', 'video', 'raw'];
 let fetchedItems = [];
@@ -347,7 +346,7 @@ showError("Cloudinary 'Resource list' is locked! Go to Cloudinary Settings > Sec
 fetchedItems.sort((a, b) => b.createdAt - a.createdAt);
 allItems = fetchedItems;
 
-if(loadingEl) loadingEl.classList.add('hidden');
+if (loadingEl) loadingEl.classList.add('hidden');
 renderItems(true);
 };
 
@@ -452,12 +451,14 @@ if (failCount > 0 && lastErrorMsg) {
 showError(`Upload issue: ${lastErrorMsg}`);
 }
 
-alert(`📥 Import Summary:\n` +
+alert(
+`📥 Import Summary:\n` +
 `---------------------------\n` +
 `📂 Total Selected: ${total}\n` +
 `✅ Successfully Uploaded: ${successCount}\n` +
 `🔄 Overwritten (Replaced): ${overwriteCount}\n` +
-`❌ Failed: ${failCount}`);
+`❌ Failed: ${failCount}`
+);
 };
 
 async function uploadSmartToCloudinary(fileBlob, originalName, category, onProgress) {
@@ -675,26 +676,23 @@ mediaPreview = `
 </div>`;
 }
 
+const selectBadge = isSelectMode
+? `<div onclick="event.stopPropagation(); toggleItemSelect('${item.id}')" class="absolute top-2.5 left-2.5 w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shadow ${isSelected ? 'bg-[#10b981] text-white' : 'bg-white/90 text-slate-400 border border-slate-300'}"><i class="fa-solid fa-check text-xs"></i></div>`
+: '';
+
 card.innerHTML = `
+${selectBadge}
 <div onclick="handleCardClick('${item.id}')" class="cursor-pointer">
 ${mediaPreview}
 </div>
-${isSelectMode ? `
-<div onclick="toggleItemSelect('${item.id}')" class="absolute top-2.5 left-2.5 w-6 h-6 rounded-full flex items-center justify-center cursor-pointer shadow ${isSelected ? 'bg-[#10b981] text-white' : 'bg-white/90 text-slate-400 border border-slate-300'}">
-<i class="fa-solid fa-check text-xs"></i>
-</div>` : ''}
 <div class="p-2.5 flex items-center justify-between gap-1 bg-white">
-<p onclick="handleCardClick('${item.id}')" class="text-xs font-bold text-slate-700 truncate flex-1 cursor-pointer">${escapeHtml(item.name)}</p>
-<div class="flex items-center gap-1">
-<button onclick="showInfo('${item.id}')" title="Info" class="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xs">
-<i class="fa-solid fa-circle-info"></i>
-</button>
-<button onclick="downloadItem('${item.id}')" title="Download" class="w-7 h-7 rounded-full hover:bg-emerald-50 text-[#10b981] flex items-center justify-center text-xs">
+<p onclick="handleCardClick('${item.id}')" class="text-xs font-bold text-slate-700 truncate cursor-pointer">${escapeHtml(item.name)}</p>
+<div class="flex items-center gap-1 shrink-0">
+<button onclick="showInfo('${item.id}')" title="Info & Download" class="w-7 h-7 rounded-full hover:bg-emerald-50 text-[#10b981] flex items-center justify-center text-xs">
 <i class="fa-solid fa-download"></i>
 </button>
 </div>
-</div>
-`;
+</div>`;
 return card;
 }
 
@@ -833,10 +831,9 @@ body.innerHTML = `
 <video id="activeMediaPlayer" poster="${posterUrl}" controls autoplay playsinline preload="auto" class="max-h-[82vh] max-w-full rounded-xl bg-black">
 <source src="${item.url}">
 <source src="${mp4Url}" type="video/mp4">
-</video>
-`;
+</video>`;
 const vidEl = document.getElementById('activeMediaPlayer');
-vidEl.play().catch(() => {});
+if (vidEl) vidEl.play().catch(() => {});
 } else if (item.category === "audio") {
 body.innerHTML = `
 <div class="bg-slate-900 p-8 rounded-3xl text-center w-full max-w-sm">
@@ -927,4 +924,4 @@ return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '
 }
 </script>
 </body>
-  </html>
+</html>
